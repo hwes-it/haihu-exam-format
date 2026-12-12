@@ -1342,9 +1342,14 @@ def has_finished_layout(document: Document) -> bool:
 
 
 def has_own_title(document: Document) -> bool:
-    """開頭幾行已經有校名與評量名稱時，不再插入系統表頭，避免出現兩個標題。"""
-    head = "".join(p.text for p in document.paragraphs[:6])
-    return bool(re.search(r"(國民小學|國小|國中|中學)", head) and re.search(r"(評量|考|測驗|試卷)", head))
+    """已經有校名、學年度定期評量與命題教師等表頭時，不再插入系統表頭，避免重複且不更動老師原表頭。
+    表頭常放在文字方塊或表格裡，不能只看一般段落，要掃全文前段（含文字方塊）。"""
+    texts = [node.text or "" for node in document.element.body.iter(qn("w:t"))]
+    head = "".join(texts)[:3000]
+    has_school = bool(re.search(r"(國民小學|國小|國中|中學)", head))
+    has_exam = bool(re.search(r"(定期評量|定期考查|評量|測驗|試卷)", head))
+    has_teacher = "命題教師" in head
+    return has_school and has_exam and has_teacher
 
 
 # 卷末常用一長串空行把「寫完請檢查」推到頁底；老師電腦的 Word 只要比伺服器多排幾行，這句就單獨掉到多出來的一頁。
@@ -1431,7 +1436,8 @@ def build_exam_docx(source: Path, output: Path, profile: ExamProfile, form: dict
     document = Document()
     set_document_defaults(document, profile)
     set_section(profile, document)
-    add_exam_header(document, profile, form)
+    if not has_own_title(Document(str(source_for_read))):
+        add_exam_header(document, profile, form)
     add_body(document, profile, blocks, compact_level)
     add_document_guards(document)
     if preserved:
