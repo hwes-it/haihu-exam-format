@@ -1388,8 +1388,12 @@ def build_preserved_docx(source: Path, output: Path, profile: ExamProfile, form:
     """沿用原檔內容與排版，只套用紙張大小、邊界、欄距與中文字型。"""
     document = Document(str(source))
     for section in document.sections:
-        section.page_width = Twips(profile.width)
-        section.page_height = Twips(profile.height)
+        # 原檔已是同一種紙張（如 B4 橫式）就保留原方向與尺寸，避免橫直互換造成多一頁
+        orig = sorted([section.page_width.twips, section.page_height.twips])
+        target = sorted([profile.width, profile.height])
+        if not (abs(orig[0] - target[0]) < 120 and abs(orig[1] - target[1]) < 120):
+            section.page_width = Twips(profile.width)
+            section.page_height = Twips(profile.height)
         section.top_margin = Twips(profile.margins["top"])
         section.right_margin = Twips(profile.margins["right"])
         section.bottom_margin = Twips(profile.margins["bottom"])
