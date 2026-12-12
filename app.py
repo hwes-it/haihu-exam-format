@@ -1094,7 +1094,10 @@ def add_exam_header(document: Document, profile: ExamProfile, form: dict) -> Non
     for row in table.rows:
         for cell in row.cells:
             cell.width = Twips(cell_width)
-    table.style = "Table Grid"
+    try:
+        table.style = "Table Grid"
+    except KeyError:
+        pass  # 舊版 .doc 轉出的文件可能沒有 Table Grid 樣式
     headers = ["科別", "命題教師", "班級", "座號", "姓名", "時間", "成績", "家長簽章"]
     values = [subject, teacher, f"{grade} {class_name}", "號", "", duration, "分", ""]
     for idx, text in enumerate(headers):
@@ -1157,7 +1160,10 @@ def add_body(document: Document, profile: ExamProfile, blocks: list[dict], compa
             rows = block["rows"]
             cols = max(len(row) for row in rows)
             table = document.add_table(rows=len(rows), cols=cols)
-            table.style = "Table Grid"
+            try:
+                table.style = "Table Grid"
+            except KeyError:
+                pass  # 舊版 .doc 轉出的文件可能沒有 Table Grid 樣式
             table.alignment = WD_TABLE_ALIGNMENT.CENTER
             for row_idx, row in enumerate(rows):
                 for col_idx in range(cols):
