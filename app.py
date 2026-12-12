@@ -49,7 +49,7 @@ VERSION_PATH = ROOT / "version.json"
 ALLOWED_EXT = {".doc", ".docx"}
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024
 JOB_TTL_SECONDS = int(os.environ.get("JOB_TTL_SECONDS", "1800"))
-SCHOOL_NAME = "桃園市龍潭區石門國民小學"
+SCHOOL_NAME = "桃園市蘆竹區海湖國民小學"
 APP_TITLE = "考卷格式自動校正系統"
 APP_DESCRIPTION = "固定版面、頁數檢查、Word 與 PDF 輸出的考卷格式標準化工具。"
 ASSET_VERSION = "20260706-og1"
@@ -115,7 +115,7 @@ app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_BYTES
 
 
-ALLOWED_ORIGINS = {"https://cagoooo.github.io"}
+ALLOWED_ORIGINS = {"https://hwes-it.github.io"}
 _LOCAL_ORIGIN = re.compile(r"^http://(localhost|127\.0\.0\.1)(:\d+)?$")
 
 
@@ -2005,7 +2005,7 @@ def client_error():
 
 # ===== 每日使用摘要（Cloud Scheduler 每天早上呼叫，彙整前一天的紀錄送到 Google Chat）=====
 
-SITE_ORIGIN = "https://cagoooo.github.io"
+SITE_ORIGIN = "https://hwes-it.github.io"
 METADATA_URL = "http://metadata.google.internal/computeMetadata/v1"
 WEEKDAY_NAMES = "一二三四五六日"
 
