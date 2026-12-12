@@ -130,7 +130,7 @@
   fab.className = "feedback-fab";
   fab.setAttribute("aria-haspopup", "dialog");
   fab.innerHTML = '<span aria-hidden="true">💬</span><span class="feedback-fab-text">回報問題</span>';
-  fab.title = "回報問題或建議給阿凱老師";
+  fab.title = "回報問題或建議給啟瑞老師";
 
   const dialog = document.createElement("dialog");
   dialog.className = "feedback-dialog";
@@ -138,10 +138,10 @@
   dialog.innerHTML = `
     <form class="feedback-form" novalidate>
       <div class="feedback-head">
-        <h2 id="feedbackTitle">回報問題給阿凱老師</h2>
+        <h2 id="feedbackTitle">回報問題給啟瑞老師</h2>
         <button type="button" class="feedback-close" aria-label="關閉">×</button>
       </div>
-      <p class="feedback-hint">轉檔跑版、網站出錯，或有改善建議都可以告訴我們，送出後開發者會立即收到通知。</p>
+      <p class="feedback-hint">轉檔跑版、網站出錯，或有改善建議都可以告訴我們，送出後會開啟您的郵件程式，寄給啟瑞老師。</p>
       <fieldset class="feedback-categories">
         <legend>問題類型</legend>
         ${CATEGORIES.map((name, index) => `
@@ -234,9 +234,11 @@
     resultBox.textContent = "送出中…";
     resultBox.className = "feedback-result";
     try {
-      const { ok, json } = await postJson("/api/feedback", payload);
-      if (!ok) throw new Error(json.error || "送出失敗，請稍後再試。");
-      resultBox.textContent = "已送出，謝謝您的回報！我們會盡快處理。";
+      const subject = encodeURIComponent(`考卷校正系統回報：${payload.category}`);
+      const lines = [payload.message, "", `聯絡方式：${payload.contact || "未填"}`];
+      if (payload.context) lines.push(`版面：${payload.context.profile || ""}`, `檔案：${payload.context.file || ""}`, `狀態：${payload.context.status || ""}`);
+      window.location.href = `mailto:mis01@mail.hwes.tyc.edu.tw?subject=${subject}&body=${encodeURIComponent(lines.join("\n"))}`;
+      resultBox.textContent = "已開啟郵件程式，請按寄出，啟瑞老師就會收到。謝謝您的回報！";
       resultBox.className = "feedback-result ok";
       feedbackForm.message.value = "";
       setTimeout(closeDialog, 1800);
