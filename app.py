@@ -1379,7 +1379,7 @@ def trim_closing_blank_lines(document: Document) -> int:
     return len(surplus)
 
 
-def build_preserved_docx(source: Path, output: Path, profile: ExamProfile, form: dict) -> None:
+def build_preserved_docx(source: Path, output: Path, profile: ExamProfile, form: dict, compact_level: int = 0) -> None:
     """沿用原檔內容與排版，只套用紙張大小、邊界、欄距與中文字型。"""
     document = Document(str(source))
     for section in document.sections:
@@ -1396,6 +1396,23 @@ def build_preserved_docx(source: Path, output: Path, profile: ExamProfile, form:
                 cols.set(qn("w:space"), str(profile.column_space))
     for fonts in document.element.body.xpath(".//w:rFonts[@w:eastAsia]"):
         fonts.set(qn("w:eastAsia"), profile.font)
+    if compact_level > 0:
+        # 已排版考卷鎖頁數時，除了邊距也等比例縮行距與字級，否則常常差一點放不下
+        line_factor = 1 - 0.08 * compact_level
+        size_cut = compact_level  # w:sz 單位是半點，1 = 0.5pt
+        for spacing in document.element.body.xpath(".//w:spacing[@w:line]"):
+            try:
+                line = int(spacing.get(qn("w:line")))
+                spacing.set(qn("w:line"), str(max(180, int(line * line_factor))))
+            except (TypeError, ValueError):
+                pass
+        for sz in document.element.body.xpath(".//w:sz[@w:val] | .//w:szCs[@w:val]"):
+            try:
+                val = int(sz.get(qn("w:val")))
+                if val >= 18:  # 9pt 以上才縮，避免小字看不清
+                    sz.set(qn("w:val"), str(max(16, val - size_cut)))
+            except (TypeError, ValueError):
+                pass
     trim_closing_blank_lines(document)
     if not has_own_title(document):
         body = document.element.body
@@ -1418,7 +1435,7 @@ def build_exam_docx(source: Path, output: Path, profile: ExamProfile, form: dict
     add_body(document, profile, blocks, compact_level)
     add_document_guards(document)
     if preserved:
-        build_preserved_docx(source_for_read, output, profile, form)
+        build_preserved_docx(source_for_read, output, profile, form, compact_level)
     else:
         document.save(str(output))
     stats = {
